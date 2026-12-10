@@ -1,0 +1,6 @@
+{
+  "name": "SnapCut AI",
+  "description": "AI-powered image background removal SaaS platform. Upload an image, remove its background in seconds, preview transparent cutouts, and download crisp PNGs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

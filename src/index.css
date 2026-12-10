@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #0B0F18;
+    --bg-secondary: #101725;
+    --bg-card: #151D2B;
+    --blue-primary: #2563EB;
+    --blue-electric: #3B82F6;
+    --cyan-accent: #22C5E8;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --border-subtle: #263449;
+    --status-success: #22C5E8;
+    --status-error: #EF4444;
+  }
+
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #0B0F18;
+    color: #F8FAFC;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.brand-gradient {
+  background: linear-gradient(90deg, #2563EB 0%, #22C5E8 100%);
+  text-shadow: 0 1px 2px rgba(11, 15, 24, 0.45);
+}
+
+.brand-gradient-text {
+  background: linear-gradient(90deg, #3B82F6 0%, #22C5E8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Neutral transparency checkerboard for image editor & before/after previews */
+.bg-checkerboard {
+  background-color: #161E2C;
+  background-image:
+    linear-gradient(45deg, #222C3E 25%, transparent 25%),
+    linear-gradient(-45deg, #222C3E 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #222C3E 75%),
+    linear-gradient(-45deg, transparent 75%, #222C3E 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

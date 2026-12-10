@@ -1,0 +1,37 @@
+{
+  "name": "SnapCut AI - Workflow 3: Razorpay Payment Automation",
+  "nodes": [
+    {
+      "id": "razorpay-webhook",
+      "name": "Razorpay Webhook Receiver",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "snapcut-razorpay-webhook"
+      }
+    },
+    {
+      "id": "forward-verified-webhook",
+      "name": "Forward to SnapCut /api/payment-webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [520, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.APP_URL}}/api/payment-webhook",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Razorpay-Signature", "value": "={{$json.headers['x-razorpay-signature']}}" },
+            { "name": "X-Razorpay-Event-Id", "value": "={{$json.headers['x-razorpay-event-id']}}" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Razorpay Webhook Receiver": { "main": [[{ "node": "Forward to SnapCut /api/payment-webhook", "type": "main", "index": 0 }]] }
+  }
+}

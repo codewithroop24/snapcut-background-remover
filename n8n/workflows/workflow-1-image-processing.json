@@ -1,0 +1,73 @@
+{
+  "name": "SnapCut AI - Workflow 1: Asynchronous Image Processing",
+  "nodes": [
+    {
+      "id": "webhook-trigger",
+      "name": "Authenticated Processing Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "snapcut-process",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "verify-hmac",
+      "name": "Verify SnapCut HMAC Signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst secret = $env.N8N_WEBHOOK_SECRET || '';\nconst sig = $input.first().json.headers['x-snapcut-signature'] || '';\nconst raw = JSON.stringify($input.first().json.body);\nconst expected = crypto.createHmac('sha256', secret).update(raw).digest('hex');\nif (!secret || sig !== expected) throw new Error('Unauthorized webhook signature');\nreturn [{ json: $input.first().json.body }];"
+      }
+    },
+    {
+      "id": "call-removebg",
+      "name": "Call AI Background Removal API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [720, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BACKGROUND_REMOVAL_API_URL || 'https://api.remove.bg/v1.0/removebg'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Api-Key", "value": "={{$env.BACKGROUND_REMOVAL_API_KEY}}" }
+          ]
+        },
+        "options": { "response": { "response": { "responseFormat": "file" } } }
+      }
+    },
+    {
+      "id": "upload-cloudinary",
+      "name": "Upload Transparent PNG to Cloudinary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [980, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.cloudinary.com/v1_1/{{$env.CLOUDINARY_CLOUD_NAME}}/image/upload"
+      }
+    },
+    {
+      "id": "callback-app",
+      "name": "Callback SnapCut AI Backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1240, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$json.callbackUrl}}"
+      }
+    }
+  ],
+  "connections": {
+    "Authenticated Processing Webhook": { "main": [[{ "node": "Verify SnapCut HMAC Signature", "type": "main", "index": 0 }]] },
+    "Verify SnapCut HMAC Signature": { "main": [[{ "node": "Call AI Background Removal API", "type": "main", "index": 0 }]] },
+    "Call AI Background Removal API": { "main": [[{ "node": "Upload Transparent PNG to Cloudinary", "type": "main", "index": 0 }]] },
+    "Upload Transparent PNG to Cloudinary": { "main": [[{ "node": "Callback SnapCut AI Backend", "type": "main", "index": 0 }]] }
+  }
+}

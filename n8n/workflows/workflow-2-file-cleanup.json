@@ -1,0 +1,46 @@
+{
+  "name": "SnapCut AI - Workflow 2: Scheduled 30-Min Temporary Asset Cleanup",
+  "nodes": [
+    {
+      "id": "schedule-trigger",
+      "name": "Every 5 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [220, 300],
+      "parameters": {
+        "rule": { "interval": [{ "field": "minutes", "minutesInterval": 5 }] }
+      }
+    },
+    {
+      "id": "sign-cleanup",
+      "name": "Sign Cleanup Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst body = JSON.stringify({ trigger: 'scheduled_cleanup', timestamp: Date.now() });\nconst signature = crypto.createHmac('sha256', $env.N8N_WEBHOOK_SECRET || '').update(body).digest('hex');\nreturn [{ json: { body, signature } }];"
+      }
+    },
+    {
+      "id": "invoke-cleanup",
+      "name": "Invoke /api/cleanup/expired",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [720, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.APP_URL}}/api/cleanup/expired",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-SnapCut-Signature", "value": "={{$json.signature}}" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 5 Minutes": { "main": [[{ "node": "Sign Cleanup Request", "type": "main", "index": 0 }]] },
+    "Sign Cleanup Request": { "main": [[{ "node": "Invoke /api/cleanup/expired", "type": "main", "index": 0 }]] }
+  }
+}
